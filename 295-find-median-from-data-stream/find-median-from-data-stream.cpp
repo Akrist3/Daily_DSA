@@ -1,36 +1,36 @@
+
 class MedianFinder {
 private:
-    priority_queue<int> maxHeap; // left side
-    priority_queue<int, vector<int>, greater<int>> minHeap; // right side
+    priority_queue<int> left; 
+    // Max heap: stores smaller half
+
+    priority_queue<int, vector<int>, greater<int>> right;
+    // Min heap: stores larger half
 
 public:
-    MedianFinder() {   
-    }    
-    void addNum(int num) {
-        maxHeap.push(num);        
-        // Balance order property
-        minHeap.push(maxHeap.top());
-        maxHeap.pop();
+    MedianFinder() {
         
-        // Balance size property
-        if(minHeap.size() > maxHeap.size()) {
-            maxHeap.push(minHeap.top());
-            minHeap.pop();
+    }
+    
+    void addNum(int num) {
+        left.push(num);
+
+        // Ensure largest element of left <= smallest of right
+        right.push(left.top());
+        left.pop();
+
+        // Balance the heaps
+        if (right.size() > left.size()) {
+            left.push(right.top());
+            right.pop();
         }
     }
     
     double findMedian() {
-        if(maxHeap.size() > minHeap.size())
-            return maxHeap.top();
-        
-        return (maxHeap.top() + minHeap.top()) / 2.0;
+        if (left.size() > right.size()) {
+            return left.top();
+        }
+
+        return (left.top() + right.top()) / 2.0;
     }
 };
-
-
-/**
- * Your MedianFinder object will be instantiated and called as such:
- * MedianFinder* obj = new MedianFinder();
- * obj->addNum(num);
- * double param_2 = obj->findMedian();
- */
